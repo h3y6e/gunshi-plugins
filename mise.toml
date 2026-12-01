@@ -1,7 +1,7 @@
 [tools]
 aube = "2.8.1"
 bun = "1.4.5"
-node = "26.12.1"
+node = "26.13.1"
 usage = "6.12.1"
 
 [tasks.build]
