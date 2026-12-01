@@ -87,7 +87,7 @@ const add = withUsage(
 usage({ name: "App", description: "Print the spec", flagsets: { write }, declaredOnly: true });
 ```
 
-- `withUsage(command, meta)` gives a command `effect`, `long_help`, `subcommand_required`, `output`, and `exit_code`. On the entry command, `longDescription`, `outputs`, and `exitCodes` apply to the whole CLI.
+- `withUsage(command, meta)` gives a command `effect`, `long_help`, `subcommand_required`, `output`, and `exit_code`. On the entry command, `longDescription`, `outputs`, and `exitCodes` apply to the whole CLI. An output's `select` that names no option of its command or of the CLI is left out, so on the entry command of a CLI with sub-commands it has to name a global option.
 - `complete` on an argument sets how shells complete its value.
 - `metavar` names a flag's value.
 - `choices` on a type other than `enum` become `choices strict=#false`, since gunshi does not check them.
@@ -97,6 +97,7 @@ usage({ name: "App", description: "Print the spec", flagsets: { write }, declare
 ## Limitations
 
 - gunshi and usage read a few command lines differently, and the spec cannot express the difference. For example, with `-a` taking a value and `-d` a boolean, usage reads `-ad p` as `-a p -d`, while gunshi fails because `-a` has no value. When a flag that takes a value is followed by an undeclared flag, gunshi reports the missing value and usage the unknown flag.
+- With sub-commands, the spec makes the entry command a hidden `default_subcommand`, so that its options do not apply under a sub-command, as in gunshi. usage keeps a leading `--` on the root, so it refuses `app -- p`, which gunshi runs as the entry command. A sub-command that has sub-commands of its own still keeps its options in force under them, since usage allows a default command only at the root.
 - Without `declaredOnly`, the spec assumes gunshi's `strict` mode. Without `strict`, gunshi drops an unknown flag together with the word after it, which the spec cannot express.
 - The spec does not express `aliases`, `deprecated`, `passthrough`, or `strictPositionals` yet: an alias is missing from completions, a passthrough command still gets `unknown_flags "error"`, and extra positionals stay accepted under `strictPositionals`.
 - Examples given as a function are left out of the spec. The function needs the context of its own command, which the `usage` command does not have.

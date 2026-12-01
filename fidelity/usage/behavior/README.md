@@ -16,5 +16,6 @@ Whether a usage CLI reading the spec parses a command line as gunshi does. `mise
 | `--alpha -3`       | A value-taking flag takes a following word that starts with `-`.                 | Reads that word as a flag, so the value is missing.           |
 | `--jobs nope`      | A flag value is any string; the spec has no type for flags.                      | Rejects a value that is not a number.                         |
 | `--alpha -b`       | A value-taking flag followed by an undeclared flag is an unknown flag.           | Reports only that the value is missing.                       |
+| `-- p`             | With subcommands, a leading `--` stays on the root, which takes no arguments.    | Runs the entry command with the words after `--`.             |
 
 <!-- END corpus -->

@@ -159,7 +159,8 @@ test("when gunshi and usage explain read the same random definition, argv, and e
     const valueThenUndeclared = c.argv.some(
       (w, i) => takesValue(w) && /^-./.test(c.argv[i + 1] ?? "") && undeclared(c.argv[i + 1] ?? ""),
     );
-    fc.pre(!unreachable && !grouped && !valueThenUndeclared);
+    const doubleDashEntry = c.command.subCommands !== undefined && c.argv[0] === "--";
+    fc.pre(!unreachable && !grouped && !valueThenUndeclared && !doubleDashEntry);
 
     // Act
     const [byUsage, byGunshi] = [await viaUsage(c, spec), await viaGunshi(c)];
