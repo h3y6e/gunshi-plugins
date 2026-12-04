@@ -137,6 +137,9 @@ const fixtures: {
       exit_code 2 "misuse"
       cmd "app" hide=#true {
         flag "--json"
+        output "json" media_type="application/json" framing="json" select="--json" {
+          schema file="result.schema.json"
+        }
       }
       cmd "brief" {
         output "markdown" media_type="text/markdown" default=#true

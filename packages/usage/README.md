@@ -87,7 +87,7 @@ const add = withUsage(
 usage({ name: "App", description: "Print the spec", flagsets: { write }, declaredOnly: true });
 ```
 
-- `withUsage(command, meta)` gives a command `effect`, `long_help`, `subcommand_required`, `output`, and `exit_code`. On the entry command, `longDescription`, `outputs`, and `exitCodes` apply to the whole CLI. An output's `select` that names no option of its command or of the CLI is left out, so on the entry command of a CLI with sub-commands it has to name a global option.
+- `withUsage(command, meta)` gives a command `effect`, `long_help`, `subcommand_required`, `output`, and `exit_code`. On the entry command, `longDescription`, `outputs`, and `exitCodes` apply to the whole CLI. An output's `select` that names no option of its command or of the CLI is left out. On the entry command of a CLI with sub-commands, an output whose `select` names an option of the entry stays CLI-wide without `select`, and the hidden entry command declares it again with `select`.
 - `complete` on an argument sets how shells complete its value.
 - `metavar` names a flag's value.
 - `choices` on a type other than `enum` become `choices strict=#false`, since gunshi does not check them.

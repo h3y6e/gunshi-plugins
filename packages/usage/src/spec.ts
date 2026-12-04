@@ -330,27 +330,29 @@ export async function specOf(
   ];
   const subCommands = [...(env.subCommands ?? [])].filter(([, sub]) => sub !== env.entryCommand);
   const entryName = [...(env.subCommands ?? [])].find(([, sub]) => sub === env.entryCommand)?.[0];
+  const entrySpelling = spellingOf(command, spec.globals);
+  const globalSpelling = spellingOf({ ...command, args: {} }, spec.globals);
+  const selectedByEntry = Object.entries(meta.outputs ?? {}).filter(
+    ([, output]) => output.select && !globalSpelling(output.select) && entrySpelling(output.select),
+  );
   const body =
     entryName === undefined
       ? [
           ...argsKdl(command, true, true, spec),
-          ...aboutKdl(command, false, meta, spellingOf(command, spec.globals), spec),
+          ...aboutKdl(command, false, meta, entrySpelling, spec),
         ]
       : [
           `default_subcommand ${q(entryName)}`,
           "default_subcommand_flags #true",
           "default_subcommand_on_empty #true",
           ...globalKdl(command, spec, true),
-          ...aboutKdl(
-            command,
-            false,
-            meta,
-            spellingOf({ ...command, args: {} }, spec.globals),
-            spec,
-          ),
+          ...aboutKdl(command, false, meta, globalSpelling, spec),
           block(
             `cmd ${q(entryName)} hide=#true`,
-            argsKdl(command, !!env.fallbackToEntry, false, spec).map((line) => `  ${line}`),
+            [
+              ...argsKdl(command, !!env.fallbackToEntry, false, spec),
+              ...selectedByEntry.map(([name, output]) => outputKdl(name, output, entrySpelling)),
+            ].map((line) => `  ${line}`),
           ),
         ];
   for (const [name, sub] of subCommands) body.push(await commandKdl(name, sub, 1, spec));
