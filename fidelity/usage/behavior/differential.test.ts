@@ -79,11 +79,17 @@ const args = fc
   );
 
 const withSubCommands = <T>(subCommands: fc.Arbitrary<T>) =>
-  fc.record({
-    args,
-    toKebab: fc.boolean(),
-    subCommands: fc.option(subCommands, { nil: undefined }),
-  });
+  fc
+    .record({
+      args,
+      toKebab: fc.boolean(),
+      subCommands: fc.option(subCommands, { nil: undefined }),
+    })
+    .map((d) => {
+      if (d.subCommands === undefined) return d;
+      const { pos: _, ...flags } = d.args;
+      return { ...d, args: flags };
+    });
 
 const definition = withSubCommands(
   fc.record({

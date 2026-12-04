@@ -209,14 +209,8 @@ function argsKdl(command: Command, positionals: boolean, root: boolean, spec: Sp
   const conflictName = spellingOf(command, spec.globals);
   const sets = setsOf(command, spec, conflictName);
   const uses = new Set<string>();
-  const routed: string[] = [];
   for (const [key, arg] of Object.entries(args)) {
-    if (arg.type === "positional" && !positionals) {
-      if (!spec.options.declaredOnly) {
-        routed.push(positionalKdl(flagName(key, arg, command.toKebab), arg, conflictName));
-      }
-      continue;
-    }
+    if (arg.type === "positional" && !positionals) continue;
     const set = sets.get(key);
     if (set !== undefined) {
       if (!uses.has(set)) body.push(`use ${q(set)}`);
@@ -238,7 +232,7 @@ function argsKdl(command: Command, positionals: boolean, root: boolean, spec: Sp
   }
   if (!spec.options.declaredOnly) {
     if (positionals && !variadic) body.push('arg "[_]..." hide=#true');
-    body.push('arg "[__]..." hide=#true double_dash="required"', ...routed);
+    body.push('arg "[__]..." hide=#true double_dash="required"');
   }
   return body;
 }
@@ -271,6 +265,19 @@ function flagNames(command: Command, spec: Spec): string[] {
   ];
 }
 
+function conflictingFromEnv(command: Command, spec: Spec): string[] {
+  const args: Record<string, Schema> = command.args ?? {};
+  const conflictName = spellingOf(command, spec.globals);
+  return Object.entries(args).flatMap(([key, arg]) =>
+    arg.type !== "positional" &&
+    arg.env !== undefined &&
+    !isRequired(arg) &&
+    conflictsOf(arg).some((c) => conflictName(c) !== undefined)
+      ? [flagName(key, arg, command.toKebab)]
+      : [],
+  );
+}
+
 async function commandKdl(
   name: string,
   lazy: AnyCommand,
@@ -296,7 +303,12 @@ async function commandKdl(
       .map((flag) => `flag ${q(`${flag}: --=${flag}`)} hide=#true`),
     ...aboutKdl(command, !!subCommands, meta, spellingOf(command, spec.globals), spec),
   ].map((line) => `${indent}  ${line}`);
-  const below = [...new Set([...inherited, ...own])];
+  const below = [
+    ...new Set([
+      ...inherited.filter((flag) => !own.includes(flag)),
+      ...conflictingFromEnv(command, spec),
+    ]),
+  ];
   for (const [n, c] of subCommands ?? []) {
     lines.push(await commandKdl(n, c, depth + 1, spec, below));
   }
