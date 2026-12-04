@@ -2,7 +2,7 @@
 
 Whether a usage CLI reading the spec parses a command line as gunshi does. `mise run fidelity:render` fills the generated block.
 
-`differential.test.ts` gives random definitions, argv, and env to gunshi and to `usage explain` on the spec, and fails on any difference in command, values, or error. It puts subcommand names before every other word, so it never generates the two orderings that `--alpha sub` and `sub --alpha inner` below record. `corpus.json` records the known differences in the format of usage's [argv conformance corpus](https://github.com/jdx/usage/blob/main/corpus/README.md); `corpus.test.ts` fails if one goes away.
+`differential.test.ts` gives random definitions, argv, and env to gunshi and to `usage explain` on the spec, and fails on any difference in command, values, or error. `corpus.json` records the known differences in the format of usage's [argv conformance corpus](https://github.com/jdx/usage/blob/main/corpus/README.md); `corpus.test.ts` fails if one goes away.
 
 <!-- BEGIN corpus -->
 

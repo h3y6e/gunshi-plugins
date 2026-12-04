@@ -87,7 +87,7 @@ const add = withUsage(
 usage({ name: "App", description: "Print the spec", flagsets: { write }, declaredOnly: true });
 ```
 
-- `withUsage(command, meta)` gives a command `effect`, `long_help`, `subcommand_required`, `output`, and `exit_code`. On the entry command, `longDescription`, `outputs`, and `exitCodes` apply to the whole CLI. An output's `select` that names no option of its command or of the CLI is left out. On the entry command of a CLI with sub-commands, an output whose `select` names an option of the entry stays CLI-wide without `select`, and the hidden entry command declares it again with `select`.
+- `withUsage(command, meta)` gives a command `effect`, `long_help`, `subcommand_required`, `output`, and `exit_code`. On the entry command, `longDescription`, `outputs`, and `exitCodes` apply to the whole CLI.
 - `complete` on an argument sets how shells complete its value.
 - `metavar` names a flag's value.
 - `choices` on a type other than `enum` become `choices strict=#false`, since gunshi does not check them.
@@ -97,7 +97,7 @@ usage({ name: "App", description: "Print the spec", flagsets: { write }, declare
 ## Limitations
 
 - gunshi and usage read a few command lines differently, and the spec cannot express the difference. For example, with `-a` taking a value and `-d` a boolean, usage reads `-ad p` as `-a p -d`, while gunshi fails because `-a` has no value. When a flag that takes a value is followed by an undeclared flag, gunshi reports the missing value and usage the unknown flag.
-- With sub-commands, the spec makes the entry command a hidden `default_subcommand`, so that its options do not apply under a sub-command, as in gunshi. usage keeps a leading `--` on the root, so it refuses `app -- p`, which gunshi runs as the entry command. Since usage allows a default command only at the root, a sub-command's sub-commands instead get a hidden flag of the same name for each parent option that has both a variable and a conflict. Under them, only a variable can give a parent option a value, and only a conflict then makes that value matter. The hidden flag is spelled `--=name`, so it relies on usage reading a flag word only up to `=`, which makes the spelling impossible to type.
+- With sub-commands, usage refuses `app -- p`, which gunshi runs as the entry command.
 - Without `declaredOnly`, the spec assumes gunshi's `strict` mode. Without `strict`, gunshi drops an unknown flag together with the word after it, which the spec cannot express.
 - The spec does not express `aliases`, `deprecated`, `passthrough`, or `strictPositionals` yet: an alias is missing from completions, a passthrough command still gets `unknown_flags "error"`, and extra positionals stay accepted under `strictPositionals`.
 - Examples given as a function are left out of the spec. The function needs the context of its own command, which the `usage` command does not have.
