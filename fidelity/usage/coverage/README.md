@@ -10,62 +10,62 @@ Every spec also has:
 
 <!-- BEGIN base -->
 
-`arg.double_dash`, `arg.hide`, `cmd.arg`, `cmd.effect`, `cmd.flag`, `cmd.help`, `cmd.hide`, `flag.action`, `flag.builtin`, `flag.help`, `spec.arg`, `spec.bin`, `spec.cmd`, `spec.disable_help`, `spec.disable_version_flag`, `spec.flag`, `spec.name`, `spec.subcommand_negates_reqs`, `spec.unknown_flags`
+`arg.double_dash`, `arg.hide`, `cmd.arg`, `cmd.effect`, `cmd.flag`, `cmd.help`, `cmd.hide`, `flag.action`, `flag.builtin`, `flag.help`, `spec.arg`, `spec.bin`, `spec.cmd`, `spec.disable_help`, `spec.disable_version_flag`, `spec.flag`, `spec.name`, `spec.unknown_flags`
 <!-- END base -->
 
 <!-- BEGIN properties -->
 
-| Property                             | Key                                                                                                                                                    |
-| ------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `ArgSchema.type`                     | `cmd.arg`, `cmd.flag`, `flag.bool_value`, `spec.arg`, `spec.flag`                                                                                      |
-| `ArgSchema.short`                    | spelling only                                                                                                                                          |
-| `ArgSchema.description`              | `arg.help`, `flag.help`                                                                                                                                |
-| `ArgSchema.hidden`                   | `arg.hide`, `flag.hide`                                                                                                                                |
-| `ArgSchema.metavar`                  | spelling only                                                                                                                                          |
-| `ArgSchema.multiple`                 | `flag.var`                                                                                                                                             |
-| `ArgSchema.negatable`                | `flag.negate`                                                                                                                                          |
-| `ArgSchema.parse`                    | —                                                                                                                                                      |
-| `ArgSchema.required`                 | `flag.required`                                                                                                                                        |
-| `ArgSchema.default`                  | `arg.default`, `flag.default`                                                                                                                          |
-| `ArgSchema.choices`                  | `flag.choices`                                                                                                                                         |
-| `ArgSchema.conflicts`                | `flag.conflicts`                                                                                                                                       |
-| `ArgSchema.toKebab`                  | spelling only                                                                                                                                          |
-| `ArgSchema.deprecated`               | —                                                                                                                                                      |
-| `Command.name`                       | —                                                                                                                                                      |
-| `Command.description`                | `cmd.help`                                                                                                                                             |
-| `Command.args`                       | `cmd.flag`, `spec.flag`                                                                                                                                |
-| `Command.examples`                   | `cmd.example`, `spec.example`                                                                                                                          |
-| `Command.run`                        | —                                                                                                                                                      |
-| `Command.toKebab`                    | spelling only                                                                                                                                          |
-| `Command.internal`                   | `cmd.hide`                                                                                                                                             |
-| `Command.aliases`                    | —                                                                                                                                                      |
-| `Command.deprecated`                 | —                                                                                                                                                      |
-| `Command.passthrough`                | —                                                                                                                                                      |
-| `Command.entry`                      | —                                                                                                                                                      |
-| `Command.rendering`                  | —                                                                                                                                                      |
-| `Command.subCommands`                | `arg.double_dash`, `arg.hide`, `cmd.arg`, `cmd.cmd`, `cmd.flag`, `cmd.subcommand_negates_reqs`, `flag.action`, `flag.builtin`, `flag.help`, `spec.cmd` |
-| `CliOptions.cwd`                     | —                                                                                                                                                      |
-| `CliOptions.name`                    | spelling only                                                                                                                                          |
-| `CliOptions.description`             | `spec.about`                                                                                                                                           |
-| `CliOptions.version`                 | `spec.version`                                                                                                                                         |
-| `CliOptions.subCommands`             | `arg.double_dash`, `arg.hide`, `cmd.arg`, `cmd.flag`, `flag.action`, `flag.builtin`, `flag.help`, `spec.cmd`                                           |
-| `CliOptions.leftMargin`              | —                                                                                                                                                      |
-| `CliOptions.middleMargin`            | —                                                                                                                                                      |
-| `CliOptions.usageOptionType`         | —                                                                                                                                                      |
-| `CliOptions.usageOptionValue`        | —                                                                                                                                                      |
-| `CliOptions.usageSilent`             | —                                                                                                                                                      |
-| `CliOptions.strict`                  | spelling only                                                                                                                                          |
-| `CliOptions.strictPositionals`       | —                                                                                                                                                      |
-| `CliOptions.helpHint`                | —                                                                                                                                                      |
-| `CliOptions.validationErrorExitCode` | —                                                                                                                                                      |
-| `CliOptions.renderUsage`             | —                                                                                                                                                      |
-| `CliOptions.renderHeader`            | —                                                                                                                                                      |
-| `CliOptions.renderValidationErrors`  | —                                                                                                                                                      |
-| `CliOptions.fallbackToEntry`         | `arg.hide`, `spec.arg`                                                                                                                                 |
-| `CliOptions.plugins`                 | `arg.double_dash`, `arg.hide`, `cmd.arg`, `cmd.flag`, `flag.action`, `flag.builtin`, `flag.help`, `spec.cmd`, `spec.flag`                              |
-| `CliOptions.onBeforeCommand`         | —                                                                                                                                                      |
-| `CliOptions.onAfterCommand`          | —                                                                                                                                                      |
-| `CliOptions.onErrorCommand`          | —                                                                                                                                                      |
+| Property                             | Key                                                                                                                                                                                                                                                                |
+| ------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `ArgSchema.type`                     | `cmd.arg`, `cmd.flag`, `flag.bool_value`, `spec.arg`, `spec.flag`                                                                                                                                                                                                  |
+| `ArgSchema.short`                    | spelling only                                                                                                                                                                                                                                                      |
+| `ArgSchema.description`              | `arg.help`, `flag.help`                                                                                                                                                                                                                                            |
+| `ArgSchema.hidden`                   | `arg.hide`, `flag.hide`                                                                                                                                                                                                                                            |
+| `ArgSchema.metavar`                  | spelling only                                                                                                                                                                                                                                                      |
+| `ArgSchema.multiple`                 | `flag.var`                                                                                                                                                                                                                                                         |
+| `ArgSchema.negatable`                | `flag.negate`                                                                                                                                                                                                                                                      |
+| `ArgSchema.parse`                    | —                                                                                                                                                                                                                                                                  |
+| `ArgSchema.required`                 | `flag.required`                                                                                                                                                                                                                                                    |
+| `ArgSchema.default`                  | `arg.default`, `flag.default`                                                                                                                                                                                                                                      |
+| `ArgSchema.choices`                  | `flag.choices`                                                                                                                                                                                                                                                     |
+| `ArgSchema.conflicts`                | `flag.conflicts`                                                                                                                                                                                                                                                   |
+| `ArgSchema.toKebab`                  | spelling only                                                                                                                                                                                                                                                      |
+| `ArgSchema.deprecated`               | —                                                                                                                                                                                                                                                                  |
+| `Command.name`                       | —                                                                                                                                                                                                                                                                  |
+| `Command.description`                | `cmd.help`                                                                                                                                                                                                                                                         |
+| `Command.args`                       | `cmd.flag`, `spec.flag`                                                                                                                                                                                                                                            |
+| `Command.examples`                   | `cmd.example`, `spec.example`                                                                                                                                                                                                                                      |
+| `Command.run`                        | —                                                                                                                                                                                                                                                                  |
+| `Command.toKebab`                    | spelling only                                                                                                                                                                                                                                                      |
+| `Command.internal`                   | `cmd.hide`                                                                                                                                                                                                                                                         |
+| `Command.aliases`                    | —                                                                                                                                                                                                                                                                  |
+| `Command.deprecated`                 | —                                                                                                                                                                                                                                                                  |
+| `Command.passthrough`                | —                                                                                                                                                                                                                                                                  |
+| `Command.entry`                      | —                                                                                                                                                                                                                                                                  |
+| `Command.rendering`                  | —                                                                                                                                                                                                                                                                  |
+| `Command.subCommands`                | `arg.double_dash`, `arg.hide`, `cmd.arg`, `cmd.cmd`, `cmd.flag`, `cmd.hide`, `cmd.subcommand_negates_reqs`, `flag.action`, `flag.builtin`, `flag.help`, `spec.cmd`, `spec.default_subcommand`, `spec.default_subcommand_flags`, `spec.default_subcommand_on_empty` |
+| `CliOptions.cwd`                     | —                                                                                                                                                                                                                                                                  |
+| `CliOptions.name`                    | spelling only                                                                                                                                                                                                                                                      |
+| `CliOptions.description`             | `spec.about`                                                                                                                                                                                                                                                       |
+| `CliOptions.version`                 | `spec.version`                                                                                                                                                                                                                                                     |
+| `CliOptions.subCommands`             | `arg.double_dash`, `arg.hide`, `cmd.arg`, `cmd.flag`, `cmd.hide`, `flag.action`, `flag.builtin`, `flag.help`, `spec.cmd`, `spec.default_subcommand`, `spec.default_subcommand_flags`, `spec.default_subcommand_on_empty`                                           |
+| `CliOptions.leftMargin`              | —                                                                                                                                                                                                                                                                  |
+| `CliOptions.middleMargin`            | —                                                                                                                                                                                                                                                                  |
+| `CliOptions.usageOptionType`         | —                                                                                                                                                                                                                                                                  |
+| `CliOptions.usageOptionValue`        | —                                                                                                                                                                                                                                                                  |
+| `CliOptions.usageSilent`             | —                                                                                                                                                                                                                                                                  |
+| `CliOptions.strict`                  | spelling only                                                                                                                                                                                                                                                      |
+| `CliOptions.strictPositionals`       | —                                                                                                                                                                                                                                                                  |
+| `CliOptions.helpHint`                | —                                                                                                                                                                                                                                                                  |
+| `CliOptions.validationErrorExitCode` | —                                                                                                                                                                                                                                                                  |
+| `CliOptions.renderUsage`             | —                                                                                                                                                                                                                                                                  |
+| `CliOptions.renderHeader`            | —                                                                                                                                                                                                                                                                  |
+| `CliOptions.renderValidationErrors`  | —                                                                                                                                                                                                                                                                  |
+| `CliOptions.fallbackToEntry`         | `arg.hide`, `cmd.arg`                                                                                                                                                                                                                                              |
+| `CliOptions.plugins`                 | `arg.double_dash`, `arg.hide`, `cmd.arg`, `cmd.flag`, `flag.action`, `flag.builtin`, `flag.help`, `spec.cmd`, `spec.flag`                                                                                                                                          |
+| `CliOptions.onBeforeCommand`         | —                                                                                                                                                                                                                                                                  |
+| `CliOptions.onAfterCommand`          | —                                                                                                                                                                                                                                                                  |
+| `CliOptions.onErrorCommand`          | —                                                                                                                                                                                                                                                                  |
 
 <!-- END properties -->
 
@@ -104,9 +104,9 @@ Keys the usage parser accepts, as `node.key` (`spec` is the top level). The cobr
 
 <!-- BEGIN keys -->
 
-[usage 6.12.1](https://github.com/jdx/usage/blob/4de083709ddf5f54ecf5f85cc1c21e7fd0388228/lib/src/spec) · [cobra_usage](https://github.com/jdx/usage/blob/4de083709ddf5f54ecf5f85cc1c21e7fd0388228/integrations/cobra/kdl.go)
+[usage 7.4.0](https://github.com/jdx/usage/blob/f2597299e56d11f74d53fe2de7f7a57f929fecef/lib/src/spec) · [cobra_usage](https://github.com/jdx/usage/blob/f2597299e56d11f74d53fe2de7f7a57f929fecef/integrations/cobra/kdl.go)
 
-| Key                                    | gunshi-plugin-usage (57/306) | cobra_usage (43/306) |
+| Key                                    | gunshi-plugin-usage (59/309) | cobra_usage (43/309) |
 | -------------------------------------- | ---------------------------- | -------------------- |
 | `arg.allow_negative_numbers`           | —                            | —                    |
 | `arg.available_if`                     | —                            | —                    |
@@ -356,10 +356,10 @@ Keys the usage parser accepts, as `node.key` (`spec` is the top level). The cobr
 | `spec.cmd`                             | carried                      | carried              |
 | `spec.complete`                        | —                            | —                    |
 | `spec.config`                          | —                            | —                    |
-| `spec.default_subcommand`              | —                            | —                    |
-| `spec.default_subcommand_flags`        | —                            | —                    |
+| `spec.default_subcommand`              | carried                      | —                    |
+| `spec.default_subcommand_flags`        | carried                      | —                    |
 | `spec.default_subcommand_help`         | —                            | —                    |
-| `spec.default_subcommand_on_empty`     | —                            | —                    |
+| `spec.default_subcommand_on_empty`     | carried                      | —                    |
 | `spec.deprecated`                      | —                            | —                    |
 | `spec.deprecated_remove_at`            | —                            | —                    |
 | `spec.deprecated_warn_at`              | —                            | —                    |
@@ -398,17 +398,20 @@ Keys the usage parser accepts, as `node.key` (`spec` is the top level). The cobr
 | `spec.select`                          | —                            | —                    |
 | `spec.source_code_link_template`       | —                            | —                    |
 | `spec.subcommand_help_heading`         | —                            | —                    |
-| `spec.subcommand_negates_reqs`         | carried                      | —                    |
+| `spec.subcommand_negates_reqs`         | —                            | —                    |
 | `spec.subcommand_precedence_over_arg`  | —                            | —                    |
 | `spec.subcommand_required`             | —                            | —                    |
 | `spec.subcommand_value_name`           | —                            | —                    |
 | `spec.surface`                         | —                            | —                    |
 | `spec.term_width`                      | —                            | —                    |
+| `spec.unknown_env`                     | —                            | —                    |
 | `spec.unknown_flags`                   | carried                      | —                    |
 | `spec.usage`                           | —                            | carried              |
 | `spec.use`                             | carried                      | —                    |
 | `spec.version`                         | carried                      | carried              |
 | `spec.view`                            | —                            | —                    |
+| `unknown_env.allow`                    | —                            | —                    |
+| `unknown_env.prefix`                   | —                            | —                    |
 | `view.bin`                             | —                            | —                    |
 | `view.global`                          | —                            | —                    |
 | `view.globals`                         | —                            | —                    |
