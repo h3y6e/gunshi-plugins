@@ -359,6 +359,35 @@ describe("top level and nesting", () => {
     const result = lint(kdl);
     expect(result.status, `${result.stdout}${result.stderr}`).toBe(0);
   });
+  test("when a sub-command nests another and has options, the bash completion script generated from the spec loads", async () => {
+    // Arrange
+    const inner = define({ name: "inner", run: () => {} });
+    const outer = define({
+      name: "outer",
+      args: { force: { type: "boolean", conflicts: "quiet" }, quiet: { type: "boolean" } },
+      subCommands: { inner },
+      run: () => {},
+    });
+    const spec = join(dir, "nested.usage.kdl");
+    const script = join(dir, "nested.bash");
+    await writeSpec(
+      define({ name: "app", run: () => {} }),
+      { name: "app", subCommands: { outer } },
+      spec,
+    );
+
+    // Act
+    const completion = spawnSync("usage", ["generate", "completion", "bash", "app", "-f", spec], {
+      encoding: "utf8",
+    });
+    writeFileSync(script, completion.stdout);
+    const loaded = spawnSync("bash", ["-c", 'source "$1"', "bash", script], { encoding: "utf8" });
+
+    // Assert
+    expect(loaded.status, loaded.stderr).toBe(0);
+    expect(completion.stdout).not.toMatch(/[\0-\x08\x0b\x0c\x0e-\x1f]/);
+    expect(completion.stdout).toContain('flag "force: --=force" hide=#true');
+  });
 });
 
 describe("KDL strings", () => {
@@ -470,6 +499,30 @@ describe("gunshi semantics", () => {
       options: { name: "app", subCommands: { sub }, fallbackToEntry: true },
       argv: ["world"],
       accepted: true,
+    },
+    {
+      case: "the entry has a required positional beside sub-commands",
+      entry: define({ name: "app", args: { name: { type: "positional" } }, run }),
+      options: { name: "app", subCommands: { sub } },
+      argv: [],
+      accepted: false,
+    },
+    {
+      case: "a command with sub-commands has a required positional",
+      entry: define({ name: "app", run }),
+      options: {
+        name: "app",
+        subCommands: {
+          asset: define({
+            name: "asset",
+            args: { id: { type: "positional" } },
+            subCommands: { sub },
+            run,
+          }),
+        },
+      },
+      argv: ["asset", "--", "x"],
+      accepted: false,
     },
     {
       case: "a required arg has a default",
@@ -622,6 +675,28 @@ describe("gunshi semantics", () => {
 
     // Assert
     expect(kdl).toContain('flag "--force" bool_value=#true { conflicts "--quiet" }');
+  });
+
+  test("when variables give two conflicting flags of a command with sub-commands, gunshi and usage explain both accept its sub-command because gunshi checks only the selected command", async () => {
+    // Arrange
+    vi.stubEnv("APP_FORCE", "1");
+    vi.stubEnv("APP_QUIET", "1");
+    const asset = define({
+      name: "asset",
+      args: {
+        force: { type: "boolean", env: "APP_FORCE", conflicts: "quiet" },
+        quiet: { type: "boolean", env: "APP_QUIET" },
+      },
+      subCommands: { sub },
+      run,
+    });
+    const options = { name: "app", subCommands: { asset }, plugins: [env()] };
+
+    // Act
+    const actual = await verdicts(define({ name: "app", run }), options, ["asset", "sub"]);
+
+    // Assert
+    expect(actual).toEqual({ usage: true, gunshi: true, lint: 0 });
   });
 
   test("when a command gives examples as a function, the spec leaves them out", async () => {

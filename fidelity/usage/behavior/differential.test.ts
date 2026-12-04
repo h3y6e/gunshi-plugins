@@ -78,13 +78,18 @@ const args = fc
     ),
   );
 
-const definition = fc.record({
-  args,
-  toKebab: fc.boolean(),
-  subCommands: fc.option(fc.record({ sub: fc.record({ args, toKebab: fc.boolean() }) }), {
-    nil: undefined,
+const withSubCommands = <T>(subCommands: fc.Arbitrary<T>) =>
+  fc.record({
+    args,
+    toKebab: fc.boolean(),
+    subCommands: fc.option(subCommands, { nil: undefined }),
+  });
+
+const definition = withSubCommands(
+  fc.record({
+    sub: withSubCommands(fc.record({ inner: fc.record({ args, toKebab: fc.boolean() }) })),
   }),
-});
+);
 
 const spellings = [...names, "dry-run"];
 
@@ -118,8 +123,8 @@ const environment = fc
 const cases: fc.Arbitrary<Case> = fc.record({
   command: definition,
   argv: fc
-    .tuple(fc.boolean(), fc.array(token, { maxLength: 4 }))
-    .map(([sub, t]) => [...(sub ? ["sub"] : []), ...t.flat()]),
+    .tuple(fc.constantFrom([], ["sub"], ["sub", "inner"]), fc.array(token, { maxLength: 4 }))
+    .map(([path, t]) => [...path, ...t.flat()]),
   env: environment,
 });
 
@@ -127,15 +132,17 @@ test("when gunshi and usage explain read the same random definition, argv, and e
   // Arrange
   const spec = join(dir, "case.usage.kdl");
   const property = fc.asyncProperty(cases, async (c) => {
-    const unreachable = c.command.subCommands && "pos" in c.command.args;
+    const sub = c.command.subCommands?.sub;
+    const inner = sub?.subCommands?.inner;
     const valued = (s: string) =>
-      [c.command.args, c.command.subCommands?.sub.args ?? {}]
-        .flatMap((args) => Object.values(args))
+      [c.command, sub, inner]
+        .flatMap((d) => Object.values(d?.args ?? {}))
         .some((arg) => arg.short === s && arg.type !== "boolean");
     const grouped = c.argv.some(
       (w) => /^-[a-z]{2,}$/.test(w) && w.slice(1, -1).split("").some(valued),
     );
-    const at = c.argv[0] === "sub" && c.command.subCommands ? c.command.subCommands.sub : c.command;
+    const at =
+      c.argv[0] === "sub" && sub ? (c.argv[1] === "inner" && inner ? inner : sub) : c.command;
     const declared = new Set(["--help", "-h", "--version", "-v"]);
     for (const [key, arg] of Object.entries(at.args)) {
       const name = at.toKebab || arg.toKebab ? kebabnize(key) : key;
@@ -160,7 +167,7 @@ test("when gunshi and usage explain read the same random definition, argv, and e
       (w, i) => takesValue(w) && /^-./.test(c.argv[i + 1] ?? "") && undeclared(c.argv[i + 1] ?? ""),
     );
     const doubleDashEntry = c.command.subCommands !== undefined && c.argv[0] === "--";
-    fc.pre(!unreachable && !grouped && !valueThenUndeclared && !doubleDashEntry);
+    fc.pre(!grouped && !valueThenUndeclared && !doubleDashEntry);
 
     // Act
     const [byUsage, byGunshi] = [await viaUsage(c, spec), await viaGunshi(c)];

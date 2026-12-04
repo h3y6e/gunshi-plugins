@@ -209,8 +209,14 @@ function argsKdl(command: Command, positionals: boolean, root: boolean, spec: Sp
   const conflictName = spellingOf(command, spec.globals);
   const sets = setsOf(command, spec, conflictName);
   const uses = new Set<string>();
+  const routed: string[] = [];
   for (const [key, arg] of Object.entries(args)) {
-    if (arg.type === "positional" && !positionals) continue;
+    if (arg.type === "positional" && !positionals) {
+      if (!spec.options.declaredOnly) {
+        routed.push(positionalKdl(flagName(key, arg, command.toKebab), arg, conflictName));
+      }
+      continue;
+    }
     const set = sets.get(key);
     if (set !== undefined) {
       if (!uses.has(set)) body.push(`use ${q(set)}`);
@@ -232,7 +238,7 @@ function argsKdl(command: Command, positionals: boolean, root: boolean, spec: Sp
   }
   if (!spec.options.declaredOnly) {
     if (positionals && !variadic) body.push('arg "[_]..." hide=#true');
-    body.push('arg "[__]..." hide=#true double_dash="required"');
+    body.push('arg "[__]..." hide=#true double_dash="required"', ...routed);
   }
   return body;
 }
@@ -256,8 +262,24 @@ function aboutKdl(
   return body;
 }
 
-async function commandKdl(name: string, lazy: AnyCommand, depth: number, spec: Spec) {
+function flagNames(command: Command, spec: Spec): string[] {
+  return [
+    ...spec.globals.map(([key, arg]) => flagName(key, arg, command.toKebab)),
+    ...Object.entries(command.args ?? {}).flatMap(([key, arg]) =>
+      arg.type === "positional" ? [] : [flagName(key, arg, command.toKebab)],
+    ),
+  ];
+}
+
+async function commandKdl(
+  name: string,
+  lazy: AnyCommand,
+  depth: number,
+  spec: Spec,
+  inherited: string[] = [],
+) {
   const [command, meta] = await load(lazy, name);
+  const own = flagNames(command, spec);
   const indent = "  ".repeat(depth - 1);
   const head = `cmd ${q(name)}${attrs(
     command.description && `help=${q(command.description)}`,
@@ -269,9 +291,15 @@ async function commandKdl(name: string, lazy: AnyCommand, depth: number, spec: S
   const subCommands = getCommandSubCommands(command);
   const lines = [
     ...argsKdl(command, !subCommands, false, spec),
+    ...inherited
+      .filter((flag) => !own.includes(flag))
+      .map((flag) => `flag ${q(`${flag}: --=${flag}`)} hide=#true`),
     ...aboutKdl(command, !!subCommands, meta, spellingOf(command, spec.globals), spec),
   ].map((line) => `${indent}  ${line}`);
-  for (const [n, c] of subCommands ?? []) lines.push(await commandKdl(n, c, depth + 1, spec));
+  const below = [...new Set([...inherited, ...own])];
+  for (const [n, c] of subCommands ?? []) {
+    lines.push(await commandKdl(n, c, depth + 1, spec, below));
+  }
   return block(head, lines, indent);
 }
 
