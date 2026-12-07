@@ -1,6 +1,6 @@
 {
-  "usage": "6.12.1",
-  "commit": "4de083709ddf5f54ecf5f85cc1c21e7fd0388228",
+  "usage": "7.4.0",
+  "commit": "f2597299e56d11f74d53fe2de7f7a57f929fecef",
   "keys": [
     "arg.allow_negative_numbers",
     "arg.available_if",
@@ -298,11 +298,14 @@
     "spec.subcommand_value_name",
     "spec.surface",
     "spec.term_width",
+    "spec.unknown_env",
     "spec.unknown_flags",
     "spec.usage",
     "spec.use",
     "spec.version",
     "spec.view",
+    "unknown_env.allow",
+    "unknown_env.prefix",
     "view.bin",
     "view.global",
     "view.globals",

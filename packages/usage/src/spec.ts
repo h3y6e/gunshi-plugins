@@ -33,6 +33,8 @@ type Schema = ArgSchema & { env?: string };
 
 type Globals = [string, Schema][];
 
+type Spelling = (key: string) => string | undefined;
+
 interface Spec {
   globals: Globals;
   options: UsageOptions;
@@ -104,11 +106,11 @@ function choicesKdl(arg: ArgSchema): string | undefined {
   return `choices${strict} ${arg.choices.map((c) => q(c)).join(" ")}`;
 }
 
-function childrenOf(arg: Schema, conflictName: (key: string) => string) {
-  const conflicts = conflictsOf(arg);
+function childrenOf(arg: Schema, conflictName: Spelling) {
+  const conflicts = conflictsOf(arg).flatMap((c) => conflictName(c) ?? []);
   return [
     choicesKdl(arg),
-    conflicts.length > 0 && `conflicts ${conflicts.map((c) => q(conflictName(c))).join(" ")}`,
+    conflicts.length > 0 && `conflicts ${conflicts.map(q).join(" ")}`,
     arg.complete !== undefined && `complete type=${q(arg.complete)}`,
   ];
 }
@@ -116,7 +118,7 @@ function childrenOf(arg: Schema, conflictName: (key: string) => string) {
 function flagKdl(
   name: string,
   arg: Schema,
-  conflictName: (key: string) => string,
+  conflictName: Spelling,
   spec: Spec,
   { action, global }: { action?: string; global?: boolean } = {},
 ): string {
@@ -135,15 +137,16 @@ function flagKdl(
   return node(head, ...childrenOf(arg, conflictName));
 }
 
-function positionalKdl(name: string, arg: Schema, conflictName: (key: string) => string): string {
+function positionalKdl(name: string, arg: Schema, conflictName: Spelling): string {
   const value = isRequired(arg) ? `<${name}>` : `[${name}]`;
   const head = `arg ${q(`${value}${arg.multiple ? "..." : ""}`)}${attrs(...commonAttrs(arg))}`;
   return node(head, ...childrenOf(arg, conflictName));
 }
 
-function spellingOf(command: Command, globals: Globals): (key: string) => string {
+function spellingOf(command: Command, globals: Globals): Spelling {
   const schemas: Record<string, ArgSchema> = { ...Object.fromEntries(globals), ...command.args };
   return (key) => {
+    if (!(key in schemas)) return undefined;
     const name = flagName(key, schemas[key], command.toKebab);
     return schemas[key]?.type === "positional" ? name : `--${name}`;
   };
@@ -166,7 +169,7 @@ function globalKdl(command: Command, spec: Spec, root: boolean): string[] {
   });
 }
 
-function setsOf(command: Command, spec: Spec, conflictName: (key: string) => string) {
+function setsOf(command: Command, spec: Spec, conflictName: Spelling) {
   const args: Record<string, Schema> = command.args ?? {};
   const sets = new Map<string, string>();
   for (const [set, schemas] of Object.entries(spec.options.flagsets ?? {})) {
@@ -182,13 +185,14 @@ function setsOf(command: Command, spec: Spec, conflictName: (key: string) => str
   return sets;
 }
 
-function outputKdl(name: string, output: UsageOutput, conflictName: (key: string) => string) {
+function outputKdl(name: string, output: UsageOutput, conflictName: Spelling) {
   const { schema } = output;
+  const select = output.select && conflictName(output.select);
   const head = `output ${q(name)}${attrs(
     output.description && `help=${q(output.description)}`,
     output.mediaType && `media_type=${q(output.mediaType)}`,
     output.framing && `framing=${q(output.framing)}`,
-    output.select && `select=${q(conflictName(output.select))}`,
+    select && `select=${q(select)}`,
     output.default && "default=#true",
     output.hidden && "hide=#true",
   )}`;
@@ -199,14 +203,8 @@ function outputKdl(name: string, output: UsageOutput, conflictName: (key: string
   );
 }
 
-function bodyKdl(
-  command: Command,
-  { positionals, subCommands, root }: { positionals: boolean; subCommands: boolean; root: boolean },
-  meta: UsageMeta,
-  spec: Spec,
-): string[] {
+function argsKdl(command: Command, positionals: boolean, root: boolean, spec: Spec): string[] {
   const args: Record<string, Schema> = command.args ?? {};
-  const { declaredOnly } = spec.options;
   const body = globalKdl(command, spec, root);
   const conflictName = spellingOf(command, spec.globals);
   const sets = setsOf(command, spec, conflictName);
@@ -232,11 +230,22 @@ function bodyKdl(
   if (positionals && skippable !== -1 && ordered.slice(skippable).some(isRequired)) {
     body.push("allow_missing_positional #true");
   }
-  if (!declaredOnly) {
+  if (!spec.options.declaredOnly) {
     if (positionals && !variadic) body.push('arg "[_]..." hide=#true');
     body.push('arg "[__]..." hide=#true double_dash="required"');
   }
-  if (subCommands && !declaredOnly) body.push("subcommand_negates_reqs #true");
+  return body;
+}
+
+function aboutKdl(
+  command: Command,
+  subCommands: boolean,
+  meta: UsageMeta,
+  conflictName: Spelling,
+  spec: Spec,
+): string[] {
+  const body: string[] = [];
+  if (subCommands && !spec.options.declaredOnly) body.push("subcommand_negates_reqs #true");
   for (const [name, output] of Object.entries(meta.outputs ?? {})) {
     body.push(outputKdl(name, output, conflictName));
   }
@@ -247,8 +256,37 @@ function bodyKdl(
   return body;
 }
 
-async function commandKdl(name: string, lazy: AnyCommand, depth: number, spec: Spec) {
+function flagNames(command: Command, spec: Spec): string[] {
+  return [
+    ...spec.globals.map(([key, arg]) => flagName(key, arg, command.toKebab)),
+    ...Object.entries(command.args ?? {}).flatMap(([key, arg]) =>
+      arg.type === "positional" ? [] : [flagName(key, arg, command.toKebab)],
+    ),
+  ];
+}
+
+function conflictingFromEnv(command: Command, spec: Spec): string[] {
+  const args: Record<string, Schema> = command.args ?? {};
+  const conflictName = spellingOf(command, spec.globals);
+  return Object.entries(args).flatMap(([key, arg]) =>
+    arg.type !== "positional" &&
+    arg.env !== undefined &&
+    !isRequired(arg) &&
+    conflictsOf(arg).some((c) => conflictName(c) !== undefined)
+      ? [flagName(key, arg, command.toKebab)]
+      : [],
+  );
+}
+
+async function commandKdl(
+  name: string,
+  lazy: AnyCommand,
+  depth: number,
+  spec: Spec,
+  inherited: string[] = [],
+) {
   const [command, meta] = await load(lazy, name);
+  const own = flagNames(command, spec);
   const indent = "  ".repeat(depth - 1);
   const head = `cmd ${q(name)}${attrs(
     command.description && `help=${q(command.description)}`,
@@ -258,13 +296,26 @@ async function commandKdl(name: string, lazy: AnyCommand, depth: number, spec: S
     command.internal && "hide=#true",
   )}`;
   const subCommands = getCommandSubCommands(command);
-  const lines = bodyKdl(
-    command,
-    { positionals: !subCommands, subCommands: !!subCommands, root: false },
-    meta,
-    spec,
-  ).map((line) => `${indent}  ${line}`);
-  for (const [n, c] of subCommands ?? []) lines.push(await commandKdl(n, c, depth + 1, spec));
+  const lines = [
+    ...argsKdl(command, !subCommands, false, spec),
+    ...inherited
+      .filter((flag) => !own.includes(flag))
+      .map((flag) => `flag ${q(`${flag}: --=${flag}`)} hide=#true`),
+    ...aboutKdl(command, !!subCommands, meta, spellingOf(command, spec.globals), spec),
+  ].map((line) => `${indent}  ${line}`);
+  const below = [
+    ...new Set([
+      ...inherited.filter((flag) => !own.includes(flag)),
+      ...conflictingFromEnv(command, spec),
+    ]),
+  ];
+  for (const [n, c] of subCommands ?? []) {
+    lines.push(await commandKdl(n, c, depth + 1, spec, below));
+  }
+  return block(head, lines, indent);
+}
+
+function block(head: string, lines: string[], indent = ""): string {
   return lines.length === 0
     ? `${indent}${head}`
     : `${indent}${head} {\n${lines.join("\n")}\n${indent}}`;
@@ -290,16 +341,32 @@ export async function specOf(
     ...(env.strict ? ['unknown_flags "error"'] : []),
   ];
   const subCommands = [...(env.subCommands ?? [])].filter(([, sub]) => sub !== env.entryCommand);
-  const body = bodyKdl(
-    command,
-    {
-      positionals: env.fallbackToEntry || subCommands.length === 0,
-      subCommands: subCommands.length > 0,
-      root: true,
-    },
-    meta,
-    spec,
+  const entryName = [...(env.subCommands ?? [])].find(([, sub]) => sub === env.entryCommand)?.[0];
+  const entrySpelling = spellingOf(command, spec.globals);
+  const globalSpelling = spellingOf({ ...command, args: {} }, spec.globals);
+  const selectedByEntry = Object.entries(meta.outputs ?? {}).filter(
+    ([, output]) => output.select && !globalSpelling(output.select) && entrySpelling(output.select),
   );
+  const body =
+    entryName === undefined
+      ? [
+          ...argsKdl(command, true, true, spec),
+          ...aboutKdl(command, false, meta, entrySpelling, spec),
+        ]
+      : [
+          `default_subcommand ${q(entryName)}`,
+          "default_subcommand_flags #true",
+          "default_subcommand_on_empty #true",
+          ...globalKdl(command, spec, true),
+          ...aboutKdl(command, false, meta, globalSpelling, spec),
+          block(
+            `cmd ${q(entryName)} hide=#true`,
+            [
+              ...argsKdl(command, !!env.fallbackToEntry, false, spec),
+              ...selectedByEntry.map(([name, output]) => outputKdl(name, output, entrySpelling)),
+            ].map((line) => `  ${line}`),
+          ),
+        ];
   for (const [name, sub] of subCommands) body.push(await commandKdl(name, sub, 1, spec));
   const flagsets = [...spec.used].map(
     ([name, flags]) => `flagset ${q(name)} {\n${flags.replace(/^/gm, "  ")}\n}`,

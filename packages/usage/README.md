@@ -97,6 +97,7 @@ usage({ name: "App", description: "Print the spec", flagsets: { write }, declare
 ## Limitations
 
 - gunshi and usage read a few command lines differently, and the spec cannot express the difference. For example, with `-a` taking a value and `-d` a boolean, usage reads `-ad p` as `-a p -d`, while gunshi fails because `-a` has no value. When a flag that takes a value is followed by an undeclared flag, gunshi reports the missing value and usage the unknown flag.
+- With sub-commands, usage refuses `app -- p`, which gunshi runs as the entry command.
 - Without `declaredOnly`, the spec assumes gunshi's `strict` mode. Without `strict`, gunshi drops an unknown flag together with the word after it, which the spec cannot express.
 - The spec does not express `aliases`, `deprecated`, `passthrough`, or `strictPositionals` yet: an alias is missing from completions, a passthrough command still gets `unknown_flags "error"`, and extra positionals stay accepted under `strictPositionals`.
 - Examples given as a function are left out of the spec. The function needs the context of its own command, which the `usage` command does not have.

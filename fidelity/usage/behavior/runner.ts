@@ -146,7 +146,8 @@ export async function viaUsage(c: Case, spec: string): Promise<Outcome> {
       }),
     };
   }
-  const path: string[] = report.command.slice(1);
+  const [, ...names]: string[] = report.command;
+  const path = names[0] === base.name ? names.slice(1) : names;
   const values: { kind: string; name: string; value: string }[] = report.values;
   return {
     ok: parsed(definitionAt(c.command, path), path, (_, arg, name) => {

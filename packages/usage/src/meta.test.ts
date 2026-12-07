@@ -71,6 +71,14 @@ const write = {
 
 const usageCommand = 'cmd "usage" help="Print the usage spec" effect="read" hide=#true';
 
+const defaultEntry = `
+      default_subcommand "app"
+      default_subcommand_flags #true
+      default_subcommand_on_empty #true`;
+
+const entryCommand = `${defaultEntry}
+      cmd "app" hide=#true`;
+
 const fixtures: {
   construct: string;
   entry: Parameters<typeof cli>[1];
@@ -88,7 +96,7 @@ const fixtures: {
         rm: withUsage(define({ name: "rm", run }), { effect: "destructive" }),
       },
     },
-    expected: `
+    expected: `${entryCommand}
       cmd "ls" effect="read"
       cmd "add" effect="write"
       cmd "rm" effect="destructive"`,
@@ -119,15 +127,20 @@ const fixtures: {
         }),
       },
     },
-    expected: `
-      flag "--json"
+    expected: `${defaultEntry}
       output "text" default=#true help="For people"
-      output "json" media_type="application/json" framing="json" select="--json" {
+      output "json" media_type="application/json" framing="json" {
         schema file="result.schema.json"
       }
       exit_code 0 "success"
       exit_code 1 "failure"
       exit_code 2 "misuse"
+      cmd "app" hide=#true {
+        flag "--json"
+        output "json" media_type="application/json" framing="json" select="--json" {
+          schema file="result.schema.json"
+        }
+      }
       cmd "brief" {
         output "markdown" media_type="text/markdown" default=#true
         output "text" hide=#true
@@ -157,7 +170,7 @@ const fixtures: {
       flagset "write" {
         flag "--dry-run" help="Change nothing"
         flag "--to <dir>"
-      }
+      }${entryCommand}
       cmd "add" {
         flag "--force"
         use "write"
@@ -216,7 +229,7 @@ const fixtures: {
         ),
       },
     },
-    expected: `
+    expected: `${entryCommand}
       cmd "asset" subcommand_required=#true {
         cmd "add"
       }`,
@@ -232,7 +245,7 @@ const fixtures: {
       },
     },
     expected: `
-      long_about "All about app"
+      long_about "All about app"${entryCommand}
       cmd "sync" help="Sync" long_help="All about sync"`,
   },
   {
@@ -260,7 +273,7 @@ const fixtures: {
     expected: `
       flag "-C --project <dir>" global=#true env="APP_PROJECT"
       flag "--as <actor>" global=#true env="APP_ACTOR"
-      flag "--no-color" global=#true
+      flag "--no-color" global=#true${entryCommand}
       cmd "status"`,
   },
   {
@@ -292,7 +305,7 @@ const fixtures: {
         }),
       },
     },
-    expected: `
+    expected: `${entryCommand}
       cmd "sync" effect="write"`,
   },
   {

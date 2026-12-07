@@ -130,10 +130,16 @@ describe("spec", () => {
       disable_help #true
       disable_version_flag #true
       unknown_flags "error"
+      default_subcommand "app"
+      default_subcommand_flags #true
+      default_subcommand_on_empty #true
       flag "-h --help" help="Display this help message" action="help" builtin=#true
       flag "-v --version" help="Display this version" action="version" builtin=#true
-      arg "[__]..." hide=#true double_dash="required"
-      subcommand_negates_reqs #true
+      cmd "app" hide=#true {
+        flag "-h --help" help="Display this help message" action="help" builtin=#true
+        flag "-v --version" help="Display this version" action="version" builtin=#true
+        arg "[__]..." hide=#true double_dash="required"
+      }
       cmd "status" help="Show status" {
         flag "-h --help" help="Display this help message" action="help" builtin=#true
         flag "-v --version" help="Display this version" action="version" builtin=#true
@@ -233,7 +239,7 @@ describe("spec", () => {
     expect(kdl).toContain('arg "<out-dir>"');
   });
 
-  test("when the entry command is named apart from the CLI, the spec includes a sub-command named like the CLI and omits the entry", async () => {
+  test("when the entry command is named apart from the CLI, the spec includes a sub-command named like the CLI and routes to the entry as a hidden default named like the entry", async () => {
     // Arrange
     const root = define({ name: "root", run: () => {} });
     const app = define({ name: "app", run: () => {} });
@@ -243,7 +249,8 @@ describe("spec", () => {
 
     // Assert
     expect(kdl).toContain('cmd "app"');
-    expect(kdl).not.toContain('cmd "root"');
+    expect(kdl).toContain('default_subcommand "root"');
+    expect(kdl).toContain('cmd "root" hide=#true');
   });
 
   test("when a flag with a variable is required, the spec leaves the variable out because gunshi checks the command line first", async () => {
@@ -332,7 +339,7 @@ describe("top level and nesting", () => {
 
     // Assert
     expect(kdl).toContain('example "app web"');
-    expect(kdl).toMatch(/^subcommand_negates_reqs #true$/m);
+    expect(kdl).toMatch(/^default_subcommand "app"$/m);
     expect(kdl).toContain(
       [
         'cmd "outer" {',
@@ -351,6 +358,38 @@ describe("top level and nesting", () => {
     );
     const result = lint(kdl);
     expect(result.status, `${result.stdout}${result.stderr}`).toBe(0);
+  });
+  test("when a sub-command nests another and has an option with a variable and a conflict, the bash completion script generated from the spec loads", async () => {
+    // Arrange
+    const inner = define({ name: "inner", run: () => {} });
+    const outer = define({
+      name: "outer",
+      args: {
+        force: { type: "boolean", env: "APP_FORCE", conflicts: "quiet" },
+        quiet: { type: "boolean" },
+      },
+      subCommands: { inner },
+      run: () => {},
+    });
+    const spec = join(dir, "nested.usage.kdl");
+    const script = join(dir, "nested.bash");
+    await writeSpec(
+      define({ name: "app", run: () => {} }),
+      { name: "app", subCommands: { outer }, plugins: [env()] },
+      spec,
+    );
+
+    // Act
+    const completion = spawnSync("usage", ["generate", "completion", "bash", "app", "-f", spec], {
+      encoding: "utf8",
+    });
+    writeFileSync(script, completion.stdout);
+    const loaded = spawnSync("bash", ["-c", 'source "$1"', "bash", script], { encoding: "utf8" });
+
+    // Assert
+    expect(loaded.status, loaded.stderr).toBe(0);
+    expect(completion.stdout).not.toMatch(/[\0-\x08\x0b\x0c\x0e-\x1f]/);
+    expect(completion.stdout).toContain('flag "force: --=force" hide=#true');
   });
 });
 
@@ -596,6 +635,47 @@ describe("gunshi semantics", () => {
     const block = kdl.slice(kdl.indexOf('cmd "install"'));
     expect(block).toContain('flag "--version <version>"');
     expect(block.slice(0, block.indexOf("}"))).not.toContain('action="version"');
+  });
+
+  test("when a sub-command flag conflicts with an arg only its parent declares, the spec leaves that conflict out because gunshi checks conflicts within one command", async () => {
+    // Arrange
+    const app = define({ name: "app", args: { dryRun: { type: "boolean" } }, run });
+    const deploy = define({
+      name: "deploy",
+      args: {
+        force: { type: "boolean", conflicts: ["dryRun", "quiet"] },
+        quiet: { type: "boolean" },
+      },
+      run,
+    });
+
+    // Act
+    const kdl = await generate(app, { name: "app", subCommands: { deploy } });
+
+    // Assert
+    expect(kdl).toContain('flag "--force" bool_value=#true { conflicts "--quiet" }');
+  });
+
+  test("when variables give two conflicting flags of a command with sub-commands, gunshi and usage explain both accept its sub-command because gunshi checks only the selected command", async () => {
+    // Arrange
+    vi.stubEnv("APP_FORCE", "1");
+    vi.stubEnv("APP_QUIET", "1");
+    const asset = define({
+      name: "asset",
+      args: {
+        force: { type: "boolean", env: "APP_FORCE", conflicts: "quiet" },
+        quiet: { type: "boolean", env: "APP_QUIET" },
+      },
+      subCommands: { sub },
+      run,
+    });
+    const options = { name: "app", subCommands: { asset }, plugins: [env()] };
+
+    // Act
+    const actual = await verdicts(define({ name: "app", run }), options, ["asset", "sub"]);
+
+    // Assert
+    expect(actual).toEqual({ usage: true, gunshi: true, lint: 0 });
   });
 
   test("when a command gives examples as a function, the spec leaves them out", async () => {

@@ -47,6 +47,36 @@
       }
     },
     {
+      "id": "option-between-subcommands",
+      "doc": "An option between subcommand names belongs to the command before it.",
+      "command": {
+        "args": {},
+        "subCommands": {
+          "sub": {
+            "args": {
+              "alpha": {
+                "type": "boolean"
+              }
+            },
+            "subCommands": {
+              "inner": {
+                "args": {}
+              }
+            }
+          }
+        }
+      },
+      "argv": ["sub", "--alpha", "inner"],
+      "expect": {
+        "ok": {
+          "cmd": ["sub", "inner"]
+        }
+      },
+      "gunshi": {
+        "diverges": "Reads every option against the last subcommand, so it rejects the options as inconsistent."
+      }
+    },
+    {
       "id": "short-group-value",
       "doc": "A value-taking short flag inside a group takes the next word.",
       "command": {
@@ -175,6 +205,29 @@
       },
       "gunshi": {
         "diverges": "Reports only that the value is missing."
+      }
+    },
+    {
+      "id": "double-dash-before-entry",
+      "doc": "With subcommands, a leading `--` stays on the root, which takes no arguments.",
+      "command": {
+        "args": {
+          "alpha": {
+            "type": "boolean"
+          }
+        },
+        "subCommands": {
+          "sub": {
+            "args": {}
+          }
+        }
+      },
+      "argv": ["--", "p"],
+      "expect": {
+        "error": "unexpected_arg"
+      },
+      "gunshi": {
+        "diverges": "Runs the entry command with the words after `--`."
       }
     }
   ]
