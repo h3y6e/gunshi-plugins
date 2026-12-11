@@ -44,7 +44,7 @@
   "devDependencies": {
     "gunshi": "1.0.0-rc.13",
     "publint": "0.3.25",
-    "tsdown": "0.23.7"
+    "tsdown": "0.23.9"
   },
   "peerDependencies": {
     "gunshi": "^1.0.0-rc.13"
