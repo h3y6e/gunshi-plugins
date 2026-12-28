@@ -85,6 +85,7 @@ const cobraRenderers: Record<string, { node?: string; paths: string[] }> = {
   renderFlag: { node: "flag", paths: ["flag"] },
   renderArg: { node: "arg", paths: ["arg"] },
   renderExample: { node: "example", paths: ["spec.example", "cmd.example"] },
+  renderChoices: { paths: ["arg", "flag"] },
 };
 
 function cobra(keys: string[]): string[] {
