@@ -104,9 +104,9 @@ Keys the usage parser accepts, as `node.key` (`spec` is the top level). The cobr
 
 <!-- BEGIN keys -->
 
-[usage 7.4.0](https://github.com/jdx/usage/blob/f2597299e56d11f74d53fe2de7f7a57f929fecef/lib/src/spec) · [cobra_usage](https://github.com/jdx/usage/blob/f2597299e56d11f74d53fe2de7f7a57f929fecef/integrations/cobra/kdl.go)
+[usage 7.6.1](https://github.com/jdx/usage/blob/7dc6d46d4463e0a88f52ae988fc83f5989ffe398/lib/src/spec) · [cobra_usage](https://github.com/jdx/usage/blob/7dc6d46d4463e0a88f52ae988fc83f5989ffe398/integrations/cobra/kdl.go)
 
-| Key                                    | gunshi-plugin-usage (59/309) | cobra_usage (43/309) |
+| Key                                    | gunshi-plugin-usage (59/317) | cobra_usage (43/317) |
 | -------------------------------------- | ---------------------------- | -------------------- |
 | `arg.allow_negative_numbers`           | —                            | —                    |
 | `arg.available_if`                     | —                            | —                    |
@@ -191,6 +191,7 @@ Keys the usage parser accepts, as `node.key` (`spec` is the top level). The cobr
 | `cmd.display_order`                    | —                            | —                    |
 | `cmd.dont_delimit_trailing_values`     | —                            | —                    |
 | `cmd.effect`                           | carried                      | —                    |
+| `cmd.env`                              | —                            | —                    |
 | `cmd.example`                          | carried                      | carried              |
 | `cmd.example.header`                   | —                            | carried              |
 | `cmd.example.help`                     | —                            | carried              |
@@ -262,6 +263,12 @@ Keys the usage parser accepts, as `node.key` (`spec` is the top level). The cobr
 | `config.type`                          | —                            | —                    |
 | `config.writes_to`                     | —                            | —                    |
 | `config.x`                             | —                            | —                    |
+| `env.default_note`                     | —                            | —                    |
+| `env.deprecated`                       | —                            | —                    |
+| `env.help`                             | —                            | —                    |
+| `env.help_long`                        | —                            | —                    |
+| `env.hide`                             | —                            | —                    |
+| `env.long_help`                        | —                            | —                    |
 | `flag.action`                          | carried                      | —                    |
 | `flag.alias`                           | —                            | —                    |
 | `flag.allow_hyphen_values`             | —                            | —                    |
@@ -368,6 +375,7 @@ Keys the usage parser accepts, as `node.key` (`spec` is the top level). The cobr
 | `spec.disable_help_subcommand`         | —                            | —                    |
 | `spec.disable_version_flag`            | carried                      | —                    |
 | `spec.dont_delimit_trailing_values`    | —                            | —                    |
+| `spec.env`                             | —                            | —                    |
 | `spec.example`                         | carried                      | carried              |
 | `spec.example.header`                  | —                            | carried              |
 | `spec.example.help`                    | —                            | carried              |
