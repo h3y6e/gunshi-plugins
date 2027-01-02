@@ -229,6 +229,26 @@
       "gunshi": {
         "diverges": "Runs the entry command with the words after `--`."
       }
+    },
+    {
+      "id": "group-entry-name",
+      "doc": "The entry command, a hidden default without `run`, has no subcommands of its own.",
+      "command": {
+        "args": {},
+        "withoutRun": true,
+        "subCommands": {
+          "sub": {
+            "args": {}
+          }
+        }
+      },
+      "argv": ["ex", "sub"],
+      "expect": {
+        "error": "unexpected_arg"
+      },
+      "gunshi": {
+        "diverges": "The name of the entry command leads to its subcommands."
+      }
     }
   ]
 }

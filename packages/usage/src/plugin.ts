@@ -36,7 +36,7 @@ export default function usage(options: UsageOptions = {}): PluginWithoutExtensio
             description: options.description ?? "Print the usage spec",
             internal: true,
             rendering: { header: null },
-            run: async (c) => console.log(await specOf(c, options)),
+            run: async (c) => console.log(await specOf(c, ctx.globalOptions, options)),
           }),
           { effect: "read" },
         ),
