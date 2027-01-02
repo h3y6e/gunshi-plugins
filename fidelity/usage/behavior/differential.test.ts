@@ -29,7 +29,7 @@ const flag = (name: (typeof names)[number]) =>
   fc
     .record({
       type: fc.constantFrom("boolean", "string", "enum"),
-      short: fc.boolean(),
+      short: fc.constantFrom(undefined, shorts[name], "a"),
       required: fc.boolean(),
       default: fc.boolean(),
       multiple: fc.boolean(),
@@ -39,7 +39,7 @@ const flag = (name: (typeof names)[number]) =>
     })
     .map((f): ArgSchema => {
       const common = {
-        ...(f.short && { short: shorts[name] }),
+        ...(f.short && { short: f.short }),
         ...(f.conflicts && { conflicts: f.conflicts }),
       };
       const read = <S extends ArgSchema>(schema: S): S =>

@@ -23,6 +23,7 @@ export type Definition = {
   args: Record<string, ArgSchema>;
   toKebab?: boolean;
   subCommands?: Record<string, Definition>;
+  withoutRun?: boolean;
 };
 
 export interface Case {
@@ -99,8 +100,10 @@ function build(c: Case, ran: (path: string[], values: Record<string, unknown>) =
       name,
       args: d.args,
       toKebab: d.toKebab,
-      subCommands: subs(d, path),
-      run: (ctx: { values: Record<string, unknown> }) => ran(path, ctx.values),
+      subCommands: d.subCommands && subs(d, path),
+      ...(!d.withoutRun && {
+        run: (ctx: { values: Record<string, unknown> }) => ran(path, ctx.values),
+      }),
     });
   const subs = (d: Definition, path: string[]): Record<string, Command> =>
     Object.fromEntries(

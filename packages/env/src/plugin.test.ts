@@ -228,6 +228,32 @@ describe("env", () => {
     },
   );
 
+  test("when another option owns the --no- spelling of a flag and a variable conflicts with that flag, the error names the flag as it was written", async () => {
+    // Arrange
+    vi.stubEnv("GREET_TO", "b");
+    const conflicting = define({
+      name: "greet",
+      args: {
+        color: { type: "boolean", conflicts: "to" },
+        "no-color": { type: "boolean" },
+        to: { type: "string", env: "GREET_TO" },
+      },
+      run: () => {},
+    });
+
+    // Act
+    const running = cli(["--color", "--no-color"], conflicting, {
+      name: "greet",
+      renderValidationErrors: null,
+      plugins: [env()],
+    });
+
+    // Assert
+    await expect(running).rejects.toMatchObject({
+      errors: [{ message: "'--color' conflicts with '--to'" }],
+    });
+  });
+
   test("when a variable asks for JSON, the command's ctx.log is silenced as with --json", async () => {
     // Arrange
     vi.stubEnv("GREET_JSON", "1");

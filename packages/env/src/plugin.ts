@@ -36,7 +36,7 @@ function writtenAs(arg: ArgSchema, long: string, tokens: ArgToken[]): string {
     ({ kind, name, rawName }) =>
       kind === "option" &&
       (rawName === `--${long}` ||
-        rawName === `--no-${long}` ||
+        (arg.negatable === true && rawName === `--no-${long}`) ||
         (arg.short !== undefined && name === arg.short && rawName === `-${name}`)),
   );
   return written?.rawName ?? `--${long}`;
@@ -65,8 +65,9 @@ function conflictError(
     }
     const long = flagName(key, arg, toKebab);
     const name = explicit.has(key) ? writtenAs(arg, long, tokens) : `--${long}`;
-    if (name === `--no-${long}`) {
-      schemas[key] = { type: "boolean", negatable: true, conflicts, toKebab: kebab };
+    if (arg.type === "boolean") {
+      const { negatable } = arg;
+      schemas[key] = { type: "boolean", short, negatable, conflicts, toKebab: kebab };
       argv.push(name);
     } else {
       schemas[key] = { type: "string", short, conflicts, toKebab: kebab };

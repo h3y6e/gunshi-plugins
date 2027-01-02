@@ -606,6 +606,98 @@ describe("gunshi semantics", () => {
       argv: ["--force", "--dry-run"],
       accepted: false,
     },
+    {
+      case: "a command flag is written like a global option under another key",
+      entry: define({
+        name: "app",
+        args: {
+          dryRun: { type: "boolean", toKebab: true },
+          force: { type: "boolean", conflicts: "dry-run" },
+        },
+        run,
+      }),
+      options: {
+        name: "app",
+        plugins: [
+          plugin({
+            id: "x:replaced",
+            setup: (ctx) => ctx.addGlobalOption("dry-run", { type: "string" }),
+          }),
+        ],
+      },
+      argv: ["--force", "--dry-run"],
+      accepted: true,
+    },
+    {
+      case: "a later global option that takes a value is written like a boolean one",
+      entry: define({ name: "app", toKebab: true, run }),
+      options: {
+        name: "app",
+        plugins: [
+          kebab,
+          plugin({
+            id: "x:later",
+            setup: (ctx) => ctx.addGlobalOption("dry-run", { type: "string" }),
+          }),
+        ],
+      },
+      argv: ["--dry-run"],
+      accepted: true,
+    },
+    {
+      case: "a later boolean global option is written like one that takes a value",
+      entry: define({ name: "app", toKebab: true, run }),
+      options: {
+        name: "app",
+        plugins: [
+          plugin({
+            id: "x:both",
+            setup: (ctx) => {
+              ctx.addGlobalOption("dryRun", { type: "string" });
+              ctx.addGlobalOption("dry-run", { type: "boolean" });
+            },
+          }),
+        ],
+      },
+      argv: ["--dry-run"],
+      accepted: false,
+    },
+    {
+      case: "two flags of a command declare one short letter",
+      entry: define({
+        name: "app",
+        args: {
+          input: { type: "string", short: "i" },
+          include: { type: "enum", choices: ["src"], short: "i" },
+        },
+        run,
+      }),
+      options: { name: "app" },
+      argv: ["-i", "other"],
+      accepted: true,
+    },
+    {
+      case: "only the loaded command of lazy() has the sub-commands",
+      entry: define({ name: "app", run }),
+      options: {
+        name: "app",
+        subCommands: {
+          group: lazy(
+            async () =>
+              define({
+                name: "group",
+                subCommands: {
+                  inner: define({ name: "inner", args: { p: { type: "positional" } }, run }),
+                },
+                run,
+              }),
+            { name: "group" },
+          ),
+        },
+      },
+      argv: ["group", "inner"],
+      accepted: true,
+    },
   ])(
     "when $case, gunshi and usage explain agree on $argv and usage lint accepts the spec",
     async ({ entry, options, argv, accepted }) => {
@@ -676,6 +768,33 @@ describe("gunshi semantics", () => {
 
     // Assert
     expect(actual).toEqual({ usage: true, gunshi: true, lint: 0 });
+  });
+
+  test("when another option owns the --no- spelling of a negatable flag, the spec gives that name to the option alone", async () => {
+    // Arrange
+    const app = define({
+      name: "app",
+      args: {
+        color: { type: "boolean", negatable: true },
+        "no-color": { type: "boolean" },
+        fooBar: { type: "boolean", negatable: true, toKebab: true },
+        "no-fooBar": { type: "boolean" },
+      },
+      run,
+    });
+
+    // Act
+    const kdl = await generate(app, { name: "app" });
+
+    // Assert
+    expect(kdl).toContain(
+      [
+        'flag "--color" bool_value=#true',
+        'flag "--no-color" bool_value=#true',
+        'flag "--foo-bar" bool_value=#true negate="--no-foo-bar"',
+        'flag "--no-fooBar" bool_value=#true',
+      ].join("\n"),
+    );
   });
 
   test("when a command gives examples as a function, the spec leaves them out", async () => {
