@@ -36,8 +36,8 @@ importers:
         specifier: workspace:*
         version: link:../packages/usage
       gunshi:
-        specifier: ^1.0.0-rc.13
-        version: 1.0.0-rc.13
+        specifier: ^1.0.2
+        version: 1.0.2
 
   fidelity/usage:
     dependencies:
@@ -48,8 +48,8 @@ importers:
         specifier: workspace:*
         version: link:../../packages/usage
       gunshi:
-        specifier: ^1.0.0-rc.13
-        version: 1.0.0-rc.13
+        specifier: ^1.0.2
+        version: 1.0.2
     devDependencies:
       '@ast-grep/lang-rust':
         specifier: 0.0.7
@@ -64,8 +64,8 @@ importers:
   packages/env:
     devDependencies:
       gunshi:
-        specifier: 1.0.0-rc.13
-        version: 1.0.0-rc.13
+        specifier: 1.0.2
+        version: 1.0.2
       publint:
         specifier: 0.3.25
         version: 0.3.25
@@ -79,8 +79,8 @@ importers:
         specifier: workspace:*
         version: link:../env
       gunshi:
-        specifier: 1.0.0-rc.13
-        version: 1.0.0-rc.13
+        specifier: 1.0.2
+        version: 1.0.2
       publint:
         specifier: 0.3.25
         version: 0.3.25
@@ -891,8 +891,8 @@ packages:
     resolution: {integrity: sha512-GJFyXMzBJ0PsoY25fwFlo/M8emO5n0w5U6GO3bCFD/5mwuxxOwptAacGM4seBPEe3A7pATofYDbdjB/xNtXTFw==}
     engines: {node: '>=20.20.0'}
 
-  gunshi@1.0.0-rc.13:
-    resolution: {integrity: sha512-lwf4PoTV9eCEYOnZuL4YTG3gbmdA109u26TKNWOyRv5s/Db3vODZ7pfuxRPfRakHAzpm/eNYR7K1rUo9LCTCCw==}
+  gunshi@1.0.2:
+    resolution: {integrity: sha512-GI+PReSZNN5GU01Itp393+MJWMIoVcftg7MpRa3rrpUT6hbqnnGEvcYMORhOBSA1d2ydf6woV9HA+Sbkby9WZw==}
     engines: {node: '>= 22'}
 
   hookable@6.1.2:
@@ -1700,7 +1700,7 @@ snapshots:
     dependencies:
       resolve-pkg-maps: 1.0.0
 
-  gunshi@1.0.0-rc.13: {}
+  gunshi@1.0.2: {}
 
   hookable@6.1.2: {}
 

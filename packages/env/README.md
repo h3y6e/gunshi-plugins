@@ -10,7 +10,7 @@
 npm install @h3y6e/gunshi-plugin-env
 ```
 
-Requires gunshi 1.0.0-rc.13 or later.
+Requires gunshi 1.0.2 or later.
 
 ## Usage
 

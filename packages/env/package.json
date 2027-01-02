@@ -42,12 +42,12 @@
     "prepack": "aubr build"
   },
   "devDependencies": {
-    "gunshi": "1.0.0-rc.13",
+    "gunshi": "1.0.2",
     "publint": "0.3.25",
     "tsdown": "0.23.12"
   },
   "peerDependencies": {
-    "gunshi": "^1.0.0-rc.13"
+    "gunshi": "^1.0.2"
   },
   "engines": {
     "node": ">= 22.12"

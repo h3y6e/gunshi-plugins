@@ -12,7 +12,7 @@ Use the spec to generate shell completions, Markdown documentation, man pages, a
 npm install @h3y6e/gunshi-plugin-usage
 ```
 
-Requires gunshi 1.0.0-rc.13 or later.
+Requires gunshi 1.0.2 or later.
 
 ## Usage
 
